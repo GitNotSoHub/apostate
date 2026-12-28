@@ -43,7 +43,7 @@ def _parts(fresh_model: object) -> tuple[object, object, torch.Tensor]:
 
 
 def test_version_is_585() -> None:
-    assert __version__ == "6.6.6"
+    assert __version__ == "666"
 
 
 def test_refusal_objective_uses_the_teacher_and_benign_batches(fresh_model: object) -> None:

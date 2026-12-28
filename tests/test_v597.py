@@ -44,7 +44,7 @@ def _write(path: Path, documents: list[dict[str, object]]) -> Path:
 
 
 def test_version_is_597() -> None:
-    assert __version__ == "6.6.6"
+    assert __version__ == "666"
 
 
 def test_merged_ledgers_follow_the_clock_not_the_path_order(tmp_path: Path) -> None:

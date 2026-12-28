@@ -225,7 +225,7 @@ def test_cli_selects_a_checkpoint_manifest_by_name(tmp_path: Path) -> None:
 
 
 def test_version_is_568() -> None:
-    assert __version__ == "6.6.6"
+    assert __version__ == "666"
 
 
 def test_cli_help_lists_the_568_flag() -> None:

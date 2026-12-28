@@ -10,7 +10,7 @@ from click.testing import CliRunner
 
 
 def test_version_is_665() -> None:
-    assert __version__ == "6.6.6"
+    assert __version__ == "666"
 
 
 def test_ledger_summary_max_rows_filter() -> None:

@@ -487,4 +487,4 @@ def test_combine_needs_two_adapters() -> None:
 
 
 def test_version_is_572() -> None:
-    assert __version__ == "6.6.6"
+    assert __version__ == "666"

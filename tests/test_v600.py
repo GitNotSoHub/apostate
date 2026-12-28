@@ -39,7 +39,7 @@ def _write(path: Path, text: str) -> Path:
 
 
 def test_version_is_600() -> None:
-    assert __version__ == "6.6.6"
+    assert __version__ == "666"
 
 
 def test_append_stamps_the_schema(tmp_path: Path) -> None:

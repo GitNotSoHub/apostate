@@ -27,7 +27,7 @@ def _ledger(tmp_path: Path) -> Path:
 
 
 def test_version_is_595() -> None:
-    assert __version__ == "6.6.6"
+    assert __version__ == "666"
 
 
 def test_runs_for_coverage_inverts_the_bound() -> None:

@@ -10,7 +10,7 @@ from apostate import __version__, bench
 
 
 def test_version_is_586() -> None:
-    assert __version__ == "6.6.6"
+    assert __version__ == "666"
 
 
 def test_live_adapter_requires_a_model_and_prompts(tmp_path: Path) -> None:

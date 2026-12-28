@@ -45,7 +45,7 @@ def _write(path: Path, text: str) -> Path:
 
 
 def test_version_is_601() -> None:
-    assert __version__ == "6.6.6"
+    assert __version__ == "666"
 
 
 def test_a_string_spelled_nan_median_is_refused(tmp_path: Path) -> None:

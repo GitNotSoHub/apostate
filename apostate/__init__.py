@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-__version__ = "6.6.6"
+__version__ = "666"
 
 _LAZY_EXPORTS: dict[str, str] = {
     # config

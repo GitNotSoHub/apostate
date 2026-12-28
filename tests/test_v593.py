@@ -20,7 +20,7 @@ def _payload(median: float) -> dict[str, object]:
 
 
 def test_version_is_593() -> None:
-    assert __version__ == "6.6.6"
+    assert __version__ == "666"
 
 
 def test_prediction_interval_uses_the_full_range() -> None:

@@ -95,7 +95,8 @@ def test_dir_lists_the_public_surface() -> None:
 
 def test_the_version_is_a_string() -> None:
     assert isinstance(apostate.__version__, str)
-    assert apostate.__version__.count(".") >= 2
+    assert apostate.__version__
+    assert apostate.__version__.split(".")[0].isdigit()
 
 
 # ---------------------------------------------------------------------------

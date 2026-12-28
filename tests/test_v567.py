@@ -280,7 +280,7 @@ def test_cli_selects_a_checkpoint_manifest_by_index(tmp_path: Path) -> None:
 
 
 def test_version_is_567() -> None:
-    assert __version__ == "6.6.6"
+    assert __version__ == "666"
 
 
 def test_cli_help_lists_the_567_flags() -> None:

@@ -75,7 +75,7 @@ def _model_parts(fresh_model: object) -> tuple[object, RefusalSubspace, Ablation
 
 
 def test_version_is_581() -> None:
-    assert __version__ == "6.6.6"
+    assert __version__ == "666"
 
 
 # ---------------------------------------------------------------------------

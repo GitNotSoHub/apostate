@@ -419,4 +419,4 @@ def test_no_agpl_string_survives_in_the_package() -> None:
 
 
 def test_version_is_576() -> None:
-    assert __version__ == "6.6.6"
+    assert __version__ == "666"

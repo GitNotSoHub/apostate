@@ -7,7 +7,7 @@ from apostate import __version__, bench
 
 
 def test_version_is_588() -> None:
-    assert __version__ == "6.6.6"
+    assert __version__ == "666"
 
 
 def test_cached_loads_once_and_reuses() -> None:

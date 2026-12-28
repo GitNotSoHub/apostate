@@ -11,7 +11,7 @@ from click.testing import CliRunner
 
 
 def test_version_is_655() -> None:
-    assert __version__ == "6.6.6"
+    assert __version__ == "666"
 
 
 def _ref_items(refused: list[bool]) -> list[dict]:

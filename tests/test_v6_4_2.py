@@ -14,7 +14,7 @@ from click.testing import CliRunner
 
 
 def test_version_is_642() -> None:
-    assert __version__ == "6.6.6"
+    assert __version__ == "666"
 
 
 def _run(
@@ -69,7 +69,7 @@ with tempfile.TemporaryDirectory() as directory:
     meta = root / "apostate"
     meta.mkdir(parents=True)
     (meta / "apostate_report.json").write_text(
-        json.dumps({"schema": 1, "apostate_version": "6.6.6", "model": "m", "ablation": {}, "grade": {}}),
+        json.dumps({"schema": 1, "apostate_version": "666", "model": "m", "ablation": {}, "grade": {}}),
         encoding="utf-8",
     )
     (meta / "verification.json").write_text(

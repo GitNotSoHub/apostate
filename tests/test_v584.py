@@ -72,7 +72,7 @@ def _payload(median: float) -> dict[str, object]:
 
 
 def test_version_is_584() -> None:
-    assert __version__ == "6.6.6"
+    assert __version__ == "666"
 
 
 def test_supervised_training_records_its_provenance(fresh_model: object) -> None:

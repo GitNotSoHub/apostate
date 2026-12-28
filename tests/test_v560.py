@@ -368,7 +368,7 @@ def test_cli_refuses_a_bad_include() -> None:
 
 
 def test_version_is_560() -> None:
-    assert __version__ == "6.6.6"
+    assert __version__ == "666"
 
 
 def test_build_settings_admits_metric_and_front() -> None:

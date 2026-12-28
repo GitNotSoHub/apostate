@@ -42,7 +42,7 @@ def _write(path: Path, documents: list[dict[str, object]]) -> Path:
 
 
 def test_version_is_599() -> None:
-    assert __version__ == "6.6.6"
+    assert __version__ == "666"
 
 
 def test_the_same_instant_in_two_offsets_is_one_run(tmp_path: Path) -> None:

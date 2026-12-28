@@ -48,7 +48,7 @@ def _write(path: Path, documents: list[dict[str, object]]) -> Path:
 
 
 def test_version_is_598() -> None:
-    assert __version__ == "6.6.6"
+    assert __version__ == "666"
 
 
 def test_the_same_ledger_read_twice_is_one_run(tmp_path: Path) -> None:

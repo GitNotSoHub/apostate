@@ -10,7 +10,7 @@ from click.testing import CliRunner
 
 
 def test_version_is_664() -> None:
-    assert __version__ == "6.6.6"
+    assert __version__ == "666"
 
 
 def test_summarise_reference_token_bounds() -> None:

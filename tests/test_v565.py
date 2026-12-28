@@ -252,7 +252,7 @@ def test_unknown_agreement_mode_names_calibrated() -> None:
 
 
 def test_version_is_565() -> None:
-    assert __version__ == "6.6.6"
+    assert __version__ == "666"
 
 
 def test_build_settings_carries_the_565_fields() -> None:

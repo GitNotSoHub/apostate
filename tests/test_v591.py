@@ -21,7 +21,7 @@ def _payload(median: float) -> dict[str, object]:
 
 
 def test_version_is_591() -> None:
-    assert __version__ == "6.6.6"
+    assert __version__ == "666"
 
 
 def test_bootstrap_is_deterministic_and_ordered() -> None:

@@ -31,7 +31,7 @@ def _write(path: Path, text: str) -> Path:
 
 
 def test_version_is_603() -> None:
-    assert __version__ == "6.6.6"
+    assert __version__ == "666"
 
 
 def test_a_nan_candidate_does_not_pass_the_improvement_gate() -> None:

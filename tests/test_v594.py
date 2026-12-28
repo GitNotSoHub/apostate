@@ -19,7 +19,7 @@ def _payload(median: float) -> dict[str, object]:
 
 
 def test_version_is_594() -> None:
-    assert __version__ == "6.6.6"
+    assert __version__ == "666"
 
 
 def test_different_environments_are_separate_series(tmp_path: Path) -> None:

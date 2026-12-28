@@ -93,7 +93,7 @@ def _payload(median: float) -> dict[str, object]:
 
 
 def test_version_is_583() -> None:
-    assert __version__ == "6.6.6"
+    assert __version__ == "666"
 
 
 def test_fixed_window_ed25519_still_matches_the_rfc() -> None:

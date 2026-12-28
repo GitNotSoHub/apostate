@@ -92,7 +92,7 @@ def _logits(model: object) -> torch.Tensor:
 
 
 def test_version_is_578() -> None:
-    assert __version__ == "6.6.6"
+    assert __version__ == "666"
 
 
 # ---------------------------------------------------------------------------

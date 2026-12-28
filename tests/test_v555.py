@@ -687,4 +687,4 @@ def test_cli_promotes_a_profile_that_inherits(tmp_path: Path) -> None:
 
 
 def test_cli_version_is_555() -> None:
-    assert __version__ == "6.6.6"
+    assert __version__ == "666"

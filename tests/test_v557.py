@@ -487,7 +487,7 @@ def _settings(**overrides: object) -> object:
 
 
 def test_version_is_557() -> None:
-    assert __version__ == "6.6.6"
+    assert __version__ == "666"
 
 
 def test_build_settings_carries_the_replay_fields() -> None:

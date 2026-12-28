@@ -8,8 +8,8 @@
     "subspace": null,
     "subspace_digest": null,
     "tool": {
-      "commit": null,
-      "dirty": null
+      "commit": "8c638f6d43540dc61c84f447a52cce0b2cc64c51",
+      "dirty": true
     }
   },
   "config_diff": {
@@ -19,7 +19,7 @@
     },
     "output.output_dir": {
       "default": "apostate_models",
-      "value": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\pytest-of-ASUS\\pytest-171\\test_verify_only_writes_refere0\\out"
+      "value": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\pytest-of-ASUS\\pytest-174\\test_verify_only_writes_refere0\\out"
     },
     "hardware.auto": {
       "default": true,
@@ -39,7 +39,7 @@
     }
   },
   "memory": {
-    "peak_rss_bytes": 588132352,
+    "peak_rss_bytes": 525926400,
     "peak_vram_bytes": null
   },
   "verification_prompt_set": {

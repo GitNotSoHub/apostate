@@ -270,7 +270,7 @@ def test_promoted_profile_carries_the_model_digest(tmp_path: Path) -> None:
 
 
 def test_version_is_569() -> None:
-    assert __version__ == "6.6.6"
+    assert __version__ == "666"
 
 
 def test_cli_help_lists_the_569_flags() -> None:

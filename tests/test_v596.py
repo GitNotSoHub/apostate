@@ -31,7 +31,7 @@ def _document(payloads: list[dict[str, object]]) -> dict[str, object]:
 
 
 def test_version_is_596() -> None:
-    assert __version__ == "6.6.6"
+    assert __version__ == "666"
 
 
 def test_an_indented_document_reads_back(tmp_path: Path) -> None:

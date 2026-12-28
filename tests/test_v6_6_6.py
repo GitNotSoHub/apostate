@@ -1,4 +1,4 @@
-"""v6.6.6 - refusal agreement rate metric, missing token categories, ledger mismatched-row totals."""
+"""v666 - refusal agreement rate metric, missing token categories, ledger mismatched-row totals."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from click.testing import CliRunner
 
 
 def test_version_is_666() -> None:
-    assert __version__ == "6.6.6"
+    assert __version__ == "666"
 
 
 def test_compare_reference_refusal_agreement_rate() -> None:

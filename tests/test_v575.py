@@ -345,4 +345,4 @@ def test_diff_probes_rejects_a_non_payload(tmp_path: Path) -> None:
 
 
 def test_version_is_575() -> None:
-    assert __version__ == "6.6.6"
+    assert __version__ == "666"

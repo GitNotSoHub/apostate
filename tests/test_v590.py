@@ -21,7 +21,7 @@ def _payload(median: float) -> dict[str, object]:
 
 
 def test_version_is_590() -> None:
-    assert __version__ == "6.6.6"
+    assert __version__ == "666"
 
 
 def test_summary_reports_trend_across_runs(tmp_path: Path) -> None:

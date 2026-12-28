@@ -136,7 +136,7 @@ def test_provenance_round_trips(tmp_path: Path) -> None:
     stored = profile_provenance(tmp_path, "with-prov")
     assert stored is not None
     assert stored["run"] == "apostate_models/demo"
-    assert stored["version"] == "6.6.6"
+    assert stored["version"] == "666"
     assert "digest" not in stored
 
 
@@ -410,7 +410,7 @@ def test_run_provenance_reads_the_report(tmp_path: Path) -> None:
     )
     provenance = run_provenance(tmp_path)
     assert provenance["model"] == "demo/model"
-    assert provenance["version"] == "6.6.6"
+    assert provenance["version"] == "666"
     assert provenance["environment"] == "abc123"
 
 
@@ -501,4 +501,4 @@ def test_ledger_age_cli_reports_the_window(tmp_path: Path) -> None:
 
 
 def test_cli_version_is_554() -> None:
-    assert __version__ == "6.6.6"
+    assert __version__ == "666"

@@ -12,7 +12,7 @@ from click.testing import CliRunner
 
 
 def test_version_is_609() -> None:
-    assert __version__ == "6.6.6"
+    assert __version__ == "666"
 
 
 def _build_settings(**extra: object) -> object:

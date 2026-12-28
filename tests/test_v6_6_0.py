@@ -11,7 +11,7 @@ from click.testing import CliRunner
 
 
 def test_version_is_660() -> None:
-    assert __version__ == "6.6.6"
+    assert __version__ == "666"
 
 
 def test_manifest_records_verification_verdict_and_tokens(tmp_path: Path) -> None:

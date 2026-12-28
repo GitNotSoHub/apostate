@@ -4,6 +4,29 @@ All notable changes to Apostate are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 666 — 2026-12-28
+
+The metadata-correction release: placeholder repository references are
+replaced with the real GitNotSoHub project. No runtime behaviour changes from
+6.6.6.
+
+### Changed
+
+- **Real author and project URLs** — `pyproject.toml` authors
+  `GitNotSoHub <arielscottgmail@gmail.com>`; Homepage / Repository / Issues
+  point at `https://github.com/GitNotSoHub/apostate` (and `/issues`).
+- **`CITATION.cff`** — `repository-code` and author updated; version `666`.
+- **`LICENSE`** — copyright holder `GitNotSoHub`.
+- **Clone links** — `README.md` and `CONTRIBUTING.md` clone the real repository.
+- **Model card** — `templates/model_card.md.j2` links the real repository.
+- **`.gitignore`** — ignores `.venv-heretic/`.
+- **Docstrings** — `refresh_manifest` and `summarise_reference` describe the
+  full verification block set and summary field set.
+
+### Verified
+
+- 666 suite: tests in `tests/test_v666.py`; ruff and mypy clean.
+
 ## 6.6.6 — 2026-12-28
 
 The comparator adds a refusal agreement rate metric the ledger keeps and

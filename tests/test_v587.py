@@ -11,7 +11,7 @@ from apostate.live import AdapterMeasurer
 
 
 def test_version_is_587() -> None:
-    assert __version__ == "6.6.6"
+    assert __version__ == "666"
 
 
 def test_describe_reports_the_attachment() -> None:

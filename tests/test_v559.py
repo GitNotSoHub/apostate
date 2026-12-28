@@ -345,7 +345,7 @@ def test_gate_manifest_write_and_load(tmp_path: Path) -> None:
 
 
 def test_version_is_559() -> None:
-    assert __version__ == "6.6.6"
+    assert __version__ == "666"
 
 
 def test_build_settings_carries_the_559_fields() -> None:

@@ -217,4 +217,4 @@ def test_probe_schema_constant() -> None:
 
 
 def test_version_is_573() -> None:
-    assert __version__ == "6.6.6"
+    assert __version__ == "666"

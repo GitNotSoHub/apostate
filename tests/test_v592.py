@@ -20,7 +20,7 @@ def _payload(median: float) -> dict[str, object]:
 
 
 def test_version_is_592() -> None:
-    assert __version__ == "6.6.6"
+    assert __version__ == "666"
 
 
 def test_a_rising_series_has_a_positive_movement_interval() -> None:

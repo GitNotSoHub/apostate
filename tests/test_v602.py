@@ -47,7 +47,7 @@ def _write(path: Path, text: str) -> Path:
 
 
 def test_version_is_602() -> None:
-    assert __version__ == "6.6.6"
+    assert __version__ == "666"
 
 
 def test_a_payload_must_name_its_surface(tmp_path: Path) -> None:

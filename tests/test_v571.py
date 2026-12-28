@@ -425,4 +425,4 @@ def test_cli_verifies_an_adapter(fresh_model: object, workspace: Path) -> None:
 
 
 def test_version_is_the_release() -> None:
-    assert __version__ == "6.6.6"
+    assert __version__ == "666"

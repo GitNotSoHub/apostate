@@ -21,7 +21,7 @@ def _payload(median: float) -> dict[str, object]:
 
 
 def test_version_is_589() -> None:
-    assert __version__ == "6.6.6"
+    assert __version__ == "666"
 
 
 def test_append_and_read_round_trip(tmp_path: Path) -> None:

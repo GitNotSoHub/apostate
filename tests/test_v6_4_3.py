@@ -14,7 +14,7 @@ from click.testing import CliRunner
 
 
 def test_version_is_643() -> None:
-    assert __version__ == "6.6.6"
+    assert __version__ == "666"
 
 
 _CHECKPOINT_BARE_SCRIPT = """
@@ -34,7 +34,7 @@ from apostate.checkpoint import Checkpoint, CheckpointState, Stage
 
 with tempfile.TemporaryDirectory() as directory:
     root = Path(directory) / "run"
-    checkpoint = Checkpoint(root, fingerprint="fp1", model="org/model", version="6.6.6")
+    checkpoint = Checkpoint(root, fingerprint="fp1", model="org/model", version="666")
     state = checkpoint.create()
     checkpoint.save(state)
     assert checkpoint.exists()
@@ -48,7 +48,7 @@ with tempfile.TemporaryDirectory() as directory:
     assert len(again.history) == 1 and again.history[0]["stage"] == "searched"
     checkpoint.path.write_text("not json", encoding="utf-8")
     assert checkpoint.load() is None
-    checkpoint.path.write_text('{"version": "6.6.6", "fingerprint": "fp1", "model": "org/model", "stage": "init", "updated_at": NaN}', encoding="utf-8")
+    checkpoint.path.write_text('{"version": "666", "fingerprint": "fp1", "model": "org/model", "stage": "init", "updated_at": NaN}', encoding="utf-8")
     assert checkpoint.load() is None
 print("CHECKPOINT_BARE_OK")
 """

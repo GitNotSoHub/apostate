@@ -543,4 +543,4 @@ def test_cli_help_lists_551_flags() -> None:
 
 
 def test_cli_version_is_551() -> None:
-    assert __version__ == "6.6.6"
+    assert __version__ == "666"

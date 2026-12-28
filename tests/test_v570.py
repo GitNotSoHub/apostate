@@ -327,4 +327,4 @@ def test_help_carries_the_adapter_flags() -> None:
 
 
 def test_version_is_the_release() -> None:
-    assert __version__ == "6.6.6"
+    assert __version__ == "666"

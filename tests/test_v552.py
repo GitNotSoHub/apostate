@@ -613,4 +613,4 @@ def test_cli_help_lists_the_552_flags() -> None:
 
 
 def test_cli_version_is_552() -> None:
-    assert __version__ == "6.6.6"
+    assert __version__ == "666"

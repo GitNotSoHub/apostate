@@ -76,7 +76,7 @@ def _payload(surface: str, medians: dict[str, float]) -> dict[str, object]:
 
 
 def test_version_is_580() -> None:
-    assert __version__ == "6.6.6"
+    assert __version__ == "666"
 
 
 # ---------------------------------------------------------------------------
