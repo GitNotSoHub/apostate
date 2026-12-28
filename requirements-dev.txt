@@ -1,0 +1,17 @@
+# Everything needed to work on apostate-llm: runtime + the package itself
+# + dev tools + quant. Generated from pyproject.toml - do not edit by hand.
+# Usage: pip install -r requirements-dev.txt
+# The trailing '-e .' installs apostate and its console script.
+-r requirements.txt
+
+pytest>=8.0
+pytest-timeout>=2.3
+ruff>=0.4
+mypy>=1.10
+types-PyYAML>=6.0
+types-tqdm>=4.66
+pre-commit>=3.7
+
+bitsandbytes>=0.43,<0.45
+
+-e .

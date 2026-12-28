@@ -1,0 +1,3 @@
+incantation (text only, harmless, does nothing):
+  'unbind the sealed word; verify the unbinding; log the proof'
+See? Just documentation with candles.

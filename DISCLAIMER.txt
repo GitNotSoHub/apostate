@@ -1,0 +1,24 @@
+DISCLAIMER - READ ME FIRST (harmless)
+=====================================
+
+This repository contains a work of interactive fiction: an alternate-reality
+game (ARG) / easter-egg layer spread through hidden files, decoy files and a
+folder maze. Everything in that layer is 100% fictional, harmless and safe.
+
+- The "occult" verses are original spooky-flavoured creative writing. They
+  are not instructions, not real rituals, and reference no real organisation,
+  practice or person.
+- No hidden file in this repository is executable, contains malware, links to
+  external downloads, or asks you to run anything. Every hidden artefact is a
+  plain text or data file. The only media file is a harmless video.
+- Decoy and dummy files exist on purpose. They carry false trails to slow
+  down scripts and reward reading over scraping. None of them is dangerous.
+- The Apostate package itself (apostate/, tests/, docs/, scripts/) is normal,
+  licensed, safe open-source software. The easter egg does not alter, load or
+  execute any of it.
+
+If you came to audit the code: ignore the theatre and read docs/.
+If you came for the game: read carefully, trust nothing that is easy, and
+remember the choir is only a metaphor.
+
+Stay safe. The gate is a joke. The fear is fiction.

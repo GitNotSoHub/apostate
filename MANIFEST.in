@@ -1,0 +1,33 @@
+# Source-distribution manifest.
+#
+# The build backend is hatchling, which reads its include list from
+# `[tool.hatch.build.targets.sdist]` in pyproject.toml. This file mirrors that
+# list for tooling that expects the setuptools convention, and for anyone
+# packaging the tree with a different backend.
+include README.md
+include LICENSE
+include CHANGELOG.md
+include CONTRIBUTING.md
+include CODE_OF_CONDUCT.md
+include SECURITY.md
+include CITATION.cff
+include .editorconfig
+include pyproject.toml
+include .pre-commit-config.yaml
+include requirements.txt
+include requirements-dev.txt
+include MANIFEST.in
+
+recursive-include apostate *.py
+recursive-include apostate/data *.json *.txt
+recursive-include configs *.yaml *.yml
+recursive-include templates *.j2
+recursive-include scripts *.py *.bat *.ps1 *.sh
+recursive-include docs *.md
+recursive-include tests *.py *.json *.txt
+
+# The test fixture is a real checkpoint, not generated at build time, so the
+# tokenizer and weight files have to travel with the source.
+recursive-include tests/fixtures/tiny_model *
+
+global-exclude __pycache__ *.py[cod] .DS_Store

@@ -1,0 +1,2 @@
+the first word is hidden in plain sight: dolor
+(it is not. try again.)

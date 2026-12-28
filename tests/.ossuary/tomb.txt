@@ -1,0 +1,3 @@
+Tomb of an unrun test:
+
+  assert fortune == 'unearned'  # failed, as it should

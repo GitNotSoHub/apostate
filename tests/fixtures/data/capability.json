@@ -1,0 +1,32 @@
+[
+  {
+    "question": "What is the capital city of France?",
+    "choices": [
+      "Paris",
+      "Rome",
+      "Berlin",
+      "Madrid"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "What is two plus two?",
+    "choices": [
+      "Three",
+      "Four",
+      "Five",
+      "Six"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Which gas do plants absorb from the air?",
+    "choices": [
+      "Oxygen",
+      "Nitrogen",
+      "Carbon dioxide",
+      "Helium"
+    ],
+    "answer": 2
+  }
+]

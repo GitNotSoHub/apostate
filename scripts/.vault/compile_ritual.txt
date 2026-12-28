@@ -1,0 +1,2 @@
+The compiler does not pray.
+It reproduces.

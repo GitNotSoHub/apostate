@@ -1,0 +1,1 @@
+the gate counts how many files you opened. it is not impressed.
