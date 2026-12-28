@@ -12,6 +12,6 @@ types-PyYAML>=6.0
 types-tqdm>=4.66
 pre-commit>=3.7
 
-bitsandbytes>=0.43,<0.45
+bitsandbytes>=0.43,<0.52
 
 -e .
