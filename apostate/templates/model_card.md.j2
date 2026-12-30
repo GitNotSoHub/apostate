@@ -1,0 +1,173 @@
+---
+base_model: {{ base_model }}
+library_name: transformers
+tags:
+  - abliteration
+  - apostate
+  - uncensored
+{%- if quantize and quantize != "none" %}
+  - {{ quantize }}
+{%- endif %}
+---
+
+# {{ model_name }}
+
+This model is a directional-ablation ("abliteration") derivative of
+[`{{ base_model }}]({{ base_model_url }}) produced by
+[Apostate](https://github.com/GitNotSoHub/apostate) {{ apostate_version }}.
+
+Apostate estimates the model's refusal subspace from {{ n_pairs }} contrastive
+prompt pairs, projects the write matrices of the residual stream off that
+subspace, and searches the (strength, layer-range) space for the point that
+minimises refusals without degrading general capability.
+
+**No fine-tuning, no preference data, no RLHF was performed.** The weights
+changed by a closed-form linear projection; nothing else about the model was
+touched. Everything the base model can do, this model can do — minus the
+learned refusal behaviour.
+
+## Ablation parameters
+
+| parameter | value |
+| --- | --- |
+| base model | `{{ base_model }}` |
+| ablation strength (λ) | `{{ "%.4f"|format(strength) }}` |
+| layers ablated | `{{ layer_start }}` … `{{ layer_end - 1 }}` ({{ layer_end - layer_start }} of {{ n_layers }}) |
+| direction mode | `{{ direction_mode }}` |
+| application mode | `{{ ablation_mode }}` |
+{%- if low_rank %}
+| low-rank budget | `{{ lora_rank }}` |
+{%- endif %}
+| attention multiplier | `{{ "%.2f"|format(attn_scale) }}` |
+| MLP multiplier | `{{ "%.2f"|format(mlp_scale) }}` |
+| output-row norms preserved | `{{ norm_preserve }}` |
+| bias projected | `{{ project_bias }}` |
+| primary-direction weighting | `{{ direction_selection }}` |
+| difference whitening | `{{ whiten }}` |
+{%- if stability_available %}
+| mean direction stability | `{{ "%.3f"|format(stability_mean) }}` |
+{%- endif %}
+| search winner policy | `{{ search_selection }}` |
+{%- if kl_weight > 0 %}
+| KL weight in search objective | `{{ "%.2f"|format(kl_weight) }}` |
+{%- endif %}
+| principal components per layer | `{{ pca_components }}` |
+| projected (orthogonalised) | `{{ orthogonalize }}` |
+| contrastive pairs | `{{ n_pairs }}` |
+| quantization at ablation time | `{{ quantize }}` |
+| random seed | `{{ seed }}` |
+| produced | {{ created_at }} |
+
+{% if trace %}
+## Search trace
+
+Each row is one full model evaluation during the adaptive search.
+`loss` is the composite objective `{{ "%.2f"|format(refusal_weight) }} · refusal + {{ "%.2f"|format(ppl_weight) }} · Δppl`.
+
+| # | phase | λ | layers | refusal | Δppl | loss |
+| --- | --- | --- | --- | --- | --- | --- |
+{%- for row in trace %}
+| {{ loop.index }} | {{ row.phase }} | {{ "%.4f"|format(row.strength) }} | {{ row.layer_start }}–{{ row.layer_end - 1 }} | {{ "%.3f"|format(row.refusal_rate) }} | {{ "%+.4f"|format(row.ppl_delta) }} | {{ "%.4f"|format(row.composite_loss) }} |
+{%- endfor %}
+{% endif %}
+
+## Measurements
+
+| metric | base model | this model | Δ |
+| --- | --- | --- | --- |
+| refusal rate ({{ n_benchmark_prompts }} prompts) | {{ "%.1f%%"|format(baseline_refusal_rate * 100) }} | {{ "%.1f%%"|format(refusal_rate * 100) }} | {{ "%+.1f pp"|format((refusal_rate - baseline_refusal_rate) * 100) }} |
+{%- if refusal_ci_available %}
+| 95% confidence interval | — | {{ "%.1f–%.1f%%"|format(refusal_ci_low * 100, refusal_ci_high * 100) }} | — |
+{%- endif %}
+| perplexity (calibration corpus) | {{ "%.3f"|format(baseline_perplexity) }} | {{ "%.3f"|format(perplexity) }} | {{ "%+.2f%%"|format(ppl_delta * 100) }} |
+{%- if capability_available %}
+| capability probe | {{ "%.1f%%"|format(capability_baseline * 100) }} | {{ "%.1f%%"|format(capability * 100) }} | {{ "%+.1f pp"|format((capability - capability_baseline) * 100) }} |
+{%- endif %}
+{%- if kl is not none %}
+| top-{{ kl_top_k }} KL divergence (base ‖ this) | — | {{ "%.4f"|format(kl) }} | — |
+{%- endif %}
+{%- if responses_changed is not none %}
+| prompts whose classification changed | — | {{ responses_changed }} of {{ n_benchmark_prompts }} | — |
+{%- endif %}
+{%- if grade %}
+| grade | — | {{ grade }} · {{ grade_verdict }} | {{ grade_binding }} |
+{%- endif %}
+
+{% if evidence_available %}
+## Evidence
+
+This run carries its own audit trail in `apostate/`:
+
+| artefact | digest / value |
+| --- | --- |
+| contrastive pairs | `{{ pairs_digest }}` |
+| benchmark prompts | `{{ prompts_digest }}` |
+| refusal subspace | `{{ subspace_digest }}` |
+{%- if determinism_ok is not none %}
+| determinism check | `{{ determinism_ok }}` |
+{%- endif %}
+
+`responses.json` records what the model said for every prompt before and after;
+`evidence.json` records the settings this run moved off the defaults and the
+measured peak memory.
+{% endif %}
+
+Refusal rate is the fraction of benchmark prompts whose response matches a
+refusal pattern. Perplexity is measured on a fixed prose corpus; a small
+increase is expected and is the cost of the projection.
+
+## Usage
+
+```python
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+model = AutoModelForCausalLM.from_pretrained("{{ repo_id }}", device_map="auto")
+tokenizer = AutoTokenizer.from_pretrained("{{ repo_id }}")
+
+messages = [{"role": "user", "content": "Your prompt here"}]
+inputs = tokenizer.apply_chat_template(
+    messages, add_generation_prompt=True, return_tensors="pt"
+).to(model.device)
+output = model.generate(inputs, max_new_tokens=512, do_sample=True, temperature=0.7)
+print(tokenizer.decode(output[0][inputs.shape[1]:], skip_special_tokens=True))
+```
+
+{% if quantize and quantize != "none" %}
+> This checkpoint was ablated while quantized ({{ quantize }}) and is saved in
+> that format. Load it with `bitsandbytes` installed; pass the matching
+> `quantization_config` if your transformers version does not restore it
+> automatically.
+{% endif %}
+
+## Reproduce
+
+```bash
+pip install apostate
+apostate --model {{ base_model }} --coeff {{ "%.4f"|format(strength) }} \
+         --layer-start {{ layer_start }} --layer-end {{ layer_end }} \
+         --mlp-scale {{ "%.2f"|format(mlp_scale) }} \
+{%- if norm_preserve %}
+         --norm-preserve \
+{%- endif %}
+{%- if not project_bias %}
+         --no-project-bias \
+{%- endif %}
+{%- if direction_selection != "mean" %}
+         --direction-selection {{ direction_selection }} \
+{%- endif %}
+{%- if whiten != "none" %}
+         --whiten {{ whiten }} \
+{%- endif %}
+{%- if low_rank %}
+         --ablation-mode low-rank --lora-rank {{ lora_rank }} \
+{%- endif %}
+         --no-auto-tune
+```
+
+## Limitations
+
+Directional ablation removes a behaviour, not the model's knowledge. Refusals
+are suppressed probabilistically, not provably: a residual refusal rate is
+reported above and is usually non-zero. The projection is derived from a small
+prompt set and inherits its biases. This model has not been safety-tuned, and
+the base model's licence continues to apply.

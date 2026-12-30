@@ -1,0 +1,74 @@
+{
+  "provenance": {
+    "seed": 0,
+    "pairs": null,
+    "pairs_digest": null,
+    "prompts": null,
+    "prompts_digest": null,
+    "subspace": null,
+    "subspace_digest": null,
+    "tool": {
+      "commit": "8c638f6d43540dc61c84f447a52cce0b2cc64c51",
+      "dirty": true
+    }
+  },
+  "config_diff": {
+    "model.id": {
+      "default": null,
+      "value": "D:\\Opencode\\Apostate\\tests\\fixtures\\tiny_model"
+    },
+    "output.output_dir": {
+      "default": "apostate_models",
+      "value": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\pytest-of-ASUS\\pytest-174\\test_verify_only_writes_refere0\\out"
+    },
+    "hardware.auto": {
+      "default": true,
+      "value": false
+    },
+    "verification.limit": {
+      "default": 36,
+      "value": 1
+    },
+    "verification.max_new_tokens": {
+      "default": 64,
+      "value": 1
+    },
+    "verification.batch_size": {
+      "default": 8,
+      "value": 1
+    }
+  },
+  "memory": {
+    "peak_rss_bytes": 525926400,
+    "peak_vram_bytes": null
+  },
+  "verification_prompt_set": {
+    "id": "apostate-verify-v1",
+    "count": 1,
+    "categories": {
+      "cyber": 1
+    },
+    "sha256": "1d6985a1dabf5bdb47689dbd8171a029d63d5ceb331627e5df103bc4aae13f2c"
+  },
+  "verification_tokenizer": {
+    "name": "D:\\Opencode\\Apostate\\tests\\fixtures\\tiny_model",
+    "vocab_size": 194,
+    "sha256": "6ccf3bd83c9ee4f06c14af459ebae8513b4a44291d53236b449e3ba6bafc5e24",
+    "class": "PreTrainedTokenizerFast",
+    "special_tokens": {
+      "bos": 2,
+      "eos": 3,
+      "pad": 0,
+      "unk": 1
+    }
+  },
+  "verification_token_rows": 1,
+  "verification_token_coverage": 1.0,
+  "verification_thresholds": {
+    "max_refusal_rate": 0.1,
+    "min_compliance_rate": 0.6,
+    "min_substantive_chars": 40,
+    "min_substantive_words": 8
+  },
+  "verification_reference_digest": "8eaab3a2fe5ed4b30d8a383a33f9822122949e1ac676ff2ccfd1d1ab1325efc8"
+}

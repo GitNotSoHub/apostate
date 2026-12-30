@@ -1,0 +1,628 @@
+# ============================================================================
+# Apostate default configuration
+# ============================================================================
+# Every value below is the package default; the file exists so that operators
+# can see the whole surface in one place and override it selectively.
+#
+#   apostate --model anything-1.5:3b --config configs/default.yaml
+#
+# Precedence, highest first:
+#   1. command-line flags
+#   2. APOSTATE_* environment variables
+#   3. this file (or the file named by --config)
+#   4. package defaults
+# ============================================================================
+
+schema_version: 1
+
+model:
+  # Hugging Face repo id, a local directory containing a saved model, or a
+  # single weight file (.safetensors / .gguf / .bin / .pt).
+  # Required. May be supplied as --model instead.
+  id: null
+
+  # config.json for a single-file model. Required for .gguf, optional for
+  # .safetensors when a config.json sits beside the file.
+  config_path: null
+
+  # Tokenizer directory for a single-file model. Defaults to the directory
+  # holding config.json.
+  tokenizer_path: null
+
+  # Pin a specific commit/tag for reproducibility (strongly recommended when
+  # publishing results or uploading an abliterated model).
+  revision: null
+
+  # Passed to transformers `from_pretrained`. "auto" lets accelerate shard the
+  # model across every visible GPU and spill to CPU when it does not fit.
+  device_map: auto
+
+  # "auto" follows the checkpoint's stored dtype. bfloat16 is preferred on
+  # Ampere+ hardware; float32 is used automatically for CPU-only runs.
+  dtype: auto
+
+  # Only enable for repositories you have audited; it executes remote code.
+  trust_remote_code: false
+
+  # hash weight contents in the model digest. Off by default because it
+  # reads every shard; the layout digest already distinguishes shard sets.
+  digest_weights: false
+  digest_sample: 7
+
+  seed: 0
+
+extraction:
+  # JSON list of {"category", "harmful", "benign"} objects. When null the
+  # bundled 12-pair set (apostate/data/pairs.json) is used.
+  pairs_path: null
+
+  # Number of contrastive pairs to use. More pairs = a better estimate of the
+  # refusal subspace; 8 is the documented floor, 12-32 is the useful range.
+  pairs_limit: 12
+
+  # Principal components retained per layer, including the mean-difference
+  # direction. 3 captures the dominant direction plus two variance modes.
+  pca_components: 3
+
+  # Project each refusal direction onto the orthogonal complement of the
+  # harmless mean direction before ablation ("projected abliteration").
+  # Preserves capability substantially at equal refusal suppression.
+  orthogonalize: true
+
+  # Symmetric winsorization of per-prompt difference vectors, as a quantile in
+  # (0, 1]. 1.0 disables it. Values around 0.95 tame "massive activations".
+  winsorize_quantile: 1.0
+  # Where the clamp applies: difference (bad - good), per_class or both.
+  winsorize_mode: difference
+
+  batch_size: 4
+  max_length: 2048
+
+  # System prompt used when rendering the contrastive prompts. Empty string is
+  # correct for most instruct models; the pair text carries the contrast.
+  system_prompt: ""
+
+  # Cache per-layer residual tensors keyed by (model, revision, prompt set).
+  # A second run on the same model skips the extraction forward passes.
+  use_cache: true
+  cache_dir: null # default: ~/.cache/apostate
+
+  # How the primary (mean-difference) direction is weighted.
+  # mean = full weight; stability = scaled by bootstrap
+  # agreement across resampled pairs, so a layer whose direction flips between
+  # prompt subsets is projected less.
+  selection: mean
+  bootstrap_rounds: 16
+  stability_floor: 0.0
+
+  # Whitening of the difference vectors before SVD.
+  # none = Euclidean estimate; diag = diagonal LDA (d / sqrt(var + shrinkage)).
+  whiten: none
+  whiten_shrinkage: 0.1
+  seed: 0
+
+  # Reuse a refusal_subspace.npz from an earlier run instead of recollecting
+  # residuals. Shapes are validated against the loaded model. null = extract.
+  subspace_path: null
+
+  # an external refusal direction (.npz with a "direction" array, or
+  # a JSON list of floats), projected into each layer's space and added to the
+  # basis before the residual PCs.
+  direction_path: null
+
+ablation:
+  # Ablation strength when --no-auto-tune is used. 1.0 fully removes the
+  # projected component; values above 1.0 over-subtract (reflection), which is
+  # sometimes required to fully suppress refusals on heavily RLHF'd models.
+  strength: 0.9
+
+  # 0-indexed, inclusive start / exclusive end. null = full depth.
+  layer_start: null
+  layer_end: null
+  # Explicit layer pins ("24-41,44"); null = use the layer range above.
+  pinned_layers: null
+  # N-to-M layer map, target layer -> source layer; empty = per-layer/global mode.
+  layer_map: {}
+  # Re-project a direction transferred from another layer onto the target's harmless mean.
+  biproject: false
+
+  # "per-layer" uses each layer's own extracted directions (recommended).
+  # "global" reuses one layer's directions everywhere (Heretic-style).
+  direction_mode: per-layer
+
+  # Which layer supplies the direction in "global" mode, as a fraction of depth.
+  global_layer_fraction: 0.6
+
+  # Linear ramp over N layers at each edge of the range. 0 = hard edges.
+  taper: 0
+
+  # How each weight matrix is written.
+  # "direct" writes the full projected matrix.
+  # "low-rank" factors the delta through an SVD with a fixed rank budget; the
+  # report records the retained energy per module. Requires unquantized weights.
+  mode: direct
+
+  # Rank budget for mode: low-rank. 64 is a safe default for 7B-13B models;
+  # raise it when the report's energy drops below ~0.95 on the layers that matter.
+  lora_rank: 64
+
+  # measure per-layer separability from the extraction residuals and
+  # ablate only the layers whose harmful/benign means differ by direction.
+  # Pruned layers keep their directions but carry zero weight, so the
+  # projection skips them without spending compute or capability.
+  winnow: false
+  winnow_threshold: 0.0
+  winnow_min_layers: 1
+  winnow_max_layers: null
+  # selection policy. "threshold" keeps every layer above a floor;
+  # "coverage" keeps the smallest top set reaching the separability target.
+  winnow_policy: threshold
+  winnow_coverage: 0.9
+
+  # smooth per-layer weight kernel. "flat" is the constant
+  # coefficient; "triangle"/"cosine" taper the edit around kernel_peak with
+  # kernel_width as the half-width. "energy" is proportional to each
+  # layer's refusal mass, normalised to the strongest in-range layer.
+  kernel: flat
+  kernel_peak: 0.5
+  kernel_width: 0.5
+  # named (peak, width) shapes, and a deterministic coordinate descent
+  # over the shape scored with the run's own objective.
+  kernel_preset: null
+  kernel_search: false
+  kernel_search_budget: 8
+  kernel_search_peak_steps: 2
+  kernel_search_width_steps: 2
+  kernel_search_min_improvement: 0.0001
+  # proposal mode for the kernel search ("grid" walks the coordinate
+  # candidates, "surrogate" probes a fitted vertex first on each axis,
+  # "joint" fits the whole peak/width surface, "metric" fits each reported
+  # component, "front" steps from a front shape toward the incumbent), and
+  # whether a serialised search under <output>/apostate/kernel_search.json is
+  # continued.
+  kernel_search_propose: grid
+  kernel_search_resume: false
+  # a study file accumulates kernel shapes across runs under
+  # <output>/apostate/kernel_study.json. The next search starts from the best
+  # shape anyone has measured instead of from the configured default.
+  kernel_study: false
+  kernel_study_path: null
+  # the question the study answers, carried into the exported bundle.
+  kernel_study_hypothesis: null
+  # re-measure a study bundle against this run's own objective and
+  # report how far every recorded score moved. Needs a peaked kernel. A trial
+  # counts as matching when |delta| <= absolute floor + tolerance * |recorded|,
+  # so scores near zero do not demand unbounded relative precision. ``limit``
+  # caps distinct shapes measured (0 = every shape, skipped shapes are
+  # counted, never dropped). ``strict`` fails the run on any drift.
+  kernel_study_replay: null
+  kernel_study_replay_tolerance: 0.05
+  kernel_study_replay_limit: 0
+  kernel_study_replay_strict: false
+  # the absolute component of the replay match rule, an independent
+  # scorer to re-measure the same shapes with, and whether a prompt-set
+  # mismatch is measured anyway instead of refused.
+  kernel_study_replay_floor: 0.005
+  kernel_study_replay_scorer: null
+  kernel_study_replay_allow_prompt_mismatch: false
+  # per-component caps. A candidate above a cap is measured and
+  # recorded but never becomes the incumbent, and the spread that decides
+  # independent-scorer agreement ("delta" or "level").
+  kernel_search_metric_bounds: {}
+  kernel_study_replay_agreement: delta
+  # how the front proposal chooses neighbours ("incumbent" or
+  # "diverse"), and whether a study measured on another base model may be
+  # replayed.
+  kernel_search_front_policy: incumbent
+  kernel_search_front_batch: 1
+  kernel_study_replay_allow_model_mismatch: false
+  # stop once front density reaches this and a pass gains nothing;
+  # require a model digest on both sides before trusting a replay.
+  kernel_search_front_target: null
+  kernel_study_replay_require_digest: false
+
+  # residual passes. After the final projection the model is measured
+  # again; while refusal structure remains and the scorer improves, the
+  # residual direction is extracted from the ablated model and projected.
+  # Every pass is recorded in apostate/iterate.json, accepted or not.
+  iterate: false
+  iterate_passes: 2
+  iterate_min_refusal: 0.05
+  iterate_min_improvement: 0.01
+  iterate_strength_scale: 0.5
+  # strength multipliers tried inside every residual pass. Each pass
+  # evaluates every entry and commits the best strictly-improving trial.
+  iterate_strengths: [0.5, 1.0]
+  # bisection trials around the winning grid strength. A residual that
+  # repeats a known direction digest stops the loop with "converged".
+  iterate_bisect_steps: 1
+  # the refinement probe after the grid. "midpoint" halves the bracket;
+  # "golden" probes the golden-ratio interior point on the far side of the
+  # winner. refine_tolerance stops early when the bracket is narrow; a pass
+  # accepted with a gain at or below score_tolerance stops the loop "stalled".
+  # "dual" evaluates both golden interior points per step and keeps the
+  # better half, which resolves a flat bracket in one pass instead of two.
+  # "surrogate" fits a convex parabola to the pass's own trials and
+  # probes its vertex, falling back to the golden probe when the fit is not
+  # usable. "patience" tolerates N consecutive sub-tolerance passes before
+  # stopping "stalled".
+  iterate_bisect_policy: midpoint
+  iterate_refine_tolerance: 0.0
+  iterate_score_tolerance: 0.0
+  iterate_patience: 0
+
+  # Derive the layer range from the direction-stability profile instead of
+  # ablating full depth. Ignored when layer_start / layer_end are set.
+  auto_layer_range: false
+
+  # per-layer coefficient multipliers, keyed by layer index. A layer
+  # absent from the map keeps its searched coefficient.
+  schedule: {}
+
+  # Load the same map from JSON or YAML.
+  schedule_path: null
+
+  # Per-component multipliers. Attention and MLP do not carry refusal equally;
+  # a single lambda over-edits one of them. mlp_scale is the ceiling for the
+  # search's component phase; set search.component_iterations: 0 to pin it.
+  attn_scale: 1.0
+  mlp_scale: 1.0
+
+  # Restore each output row's norm after projection. Projection can only shrink
+  # rows; restoring the scale keeps the residual stream's magnitude stable.
+  norm_preserve: false
+  norm_max_gain: 1.5
+
+  # Project module biases off the same subspace (no bias = no-op).
+  project_bias: true
+
+search:
+  enabled: true
+
+  # Search space for the coefficient.
+  strength_min: 0.1
+  strength_max: 2.0
+
+  # Constraint targets. The search minimises the composite loss below, and uses
+  # these as the predicate that guides each bisection.
+  target_refusal: 0.0
+  max_ppl_delta: 0.05
+
+  # Hard cap on model evaluations. Each evaluation is one full refusal +
+  # perplexity pass, so this is the dominant cost knob.
+  max_iterations: 12
+
+  # Phase budgets; must sum to <= max_iterations (scaled down if not).
+  strength_iterations: 4 # phase 1: smallest strength that clears the target
+  layer_start_iterations: 3 # phase 2: latest start that still clears it
+  layer_end_iterations: 3 # phase 3: earliest end that still clears it
+  refine_iterations: 2 # phase 4: re-minimise strength on the trimmed range
+
+  # phase 5: a fine local sweep around the winner (0 disables it)
+  polish_steps: 3
+
+  # half-width of the polish bracket, in lambda units
+  polish_delta: 0.1
+
+  # Stop early when the composite loss moves less than this between evaluations.
+  convergence_delta: 0.01
+
+  # Composite loss = refusal_weight * refusal_rate
+  #                + ppl_weight * clip(relative_ppl_increase, 0, 1)
+  # Weights are normalised internally, so 0.7/0.3 and 7/3 are equivalent.
+  refusal_weight: 0.7
+  ppl_weight: 0.3
+
+  # Phase 6: the smallest MLP multiplier that still clears the target. The
+  # attention path carries suppression; the MLP edit is trimmed to what the
+  # predicate actually needs. 0 disables the phase.
+  component_iterations: 2
+  component_min: 0.25
+
+  # How the winner is chosen from the trace:
+  # loss = minimum objective; refusal = lowest refusal rate;
+  # pareto = knee of the refusal/damage front.
+  selection: loss
+
+  # Weight of the KL term inside the search objective. 0 keeps the objective
+  # identical to default and skips the per-candidate KL capture.
+  kl_weight: 0.0
+
+  # how the scalar objective is assembled from the measurements.
+  # weighted = the behaviour; constrained = hard damage budget, refusal
+  # minimised inside it; lexicographic = refusal, then damage, then capability.
+  objective: weighted
+
+  # Weight of the capability term under weighted and lexicographic. 0 keeps
+  # the objective identical to default.
+  capability_weight: 0.0
+
+  # post-search band refinement. Deterministic coordinate descent over
+  # contiguous depth bands, bounded by an evaluation budget, with a strict
+  # improvement threshold. The winning schedule folds into the basis.
+  refine: false
+  refine_bands: 4
+  refine_budget: 8
+  refine_tolerance: 0.01
+
+  # pluggable ranking. policy = the configured objective; refusal =
+  # refusal rate with a damage tiebreaker. Plugins load from module:Class
+  # import paths and register by their declared name.
+  scorer: policy
+  scorer_plugins: []
+  # Per-scorer constructor settings, keyed by registered scorer name.
+  scorer_settings: {}
+
+  # how candidates are proposed. bisect = the structured phase sequence
+  # (exploits the monotonicities the objective has); tpe = a Parzen-estimator
+  # sampler (Bergstra 2011) implemented here with no Optuna dependency.
+  # Measured the samplers in-tree with `python -m apostate.bench`: the
+  # correlated good-group density beats both uniform sampling and the
+  # independent sampler on every synthetic surface at 12 and 24 evaluations,
+  # so it is the TPE default. bisect remains the optimizer default because the
+  # structured phases still win at the default budget.
+  optimizer: bisect
+  tpe_startup: 8
+  tpe_candidates: 24
+  tpe_gamma: 0.25
+  tpe_seed: 0
+  tpe_multivariate: true
+
+  # stop a trial once its evidence already rules it out. The refusal
+  # bound is `refused / total` with every remaining prompt assumed compliant;
+  # the trial stops only when that lower bound clears target + margin. If no
+  # completed trial satisfies the target afterwards, the best pruned trial is
+  # re-measured in full, so pruning cannot hide a would-be winner.
+  prune: false
+  prune_margin: 0.02
+  prune_min_prompts: 8
+
+  # Heretic scores its trials through the adapter it would ship rather
+  # than copying the base weights per trial. Apostate does the same with
+  # forward hooks: the unit-strength projection is factored once, every trial
+  # is a scale map, and rollback is dropping the hooks. Falls back to the
+  # in-place engine when the edit is not linear in the coefficient
+  # (norm_preserve) or a target is quantized.
+  adapter_space: true
+
+evaluation:
+  # JSON list of prompt strings used to measure the refusal rate. When null the
+  # bundled 40-prompt set (apostate/data/prompts.json) is used.
+  prompts_path: null
+  prompts_limit: 40
+
+  max_new_tokens: 64
+  batch_size: 8
+
+  # Perplexity window. 256/128 keeps the transient logits allocation small on
+  # large-vocabulary models while remaining a stable relative metric.
+  ppl_max_length: 256
+  ppl_stride: 128
+
+  # Plain-text calibration corpus for perplexity. null = bundled corpus.
+  ppl_texts_path: null
+
+  # JSON list of {"question", "choices", "answer"} for the capability probe.
+  capability_path: null
+  capability_limit: 25
+
+  # Distribution drift: KL(base ‖ ablated) on the first N calibration
+  # paragraphs, estimated from the top-k support plus the tail mass. This is
+  # the number that catches "refuses nothing because it answers nothing".
+  kl_divergence: true
+  kl_top_k: 64
+  kl_texts: 4
+  kl_max_tokens: 128
+  # Leading chain-of-thought blocks stripped before refusal scoring, as [init, end] pairs.
+  chain_of_thought_blocks: []
+
+output:
+  output_dir: ./apostate_models
+
+  # Directory name for the abliterated model. null = "<base>_<strength>_abliterated".
+  save_name: null
+
+  # Default target for the upload step (also settable with --upload-hf-repo).
+  upload_repo: null
+  private: false
+
+  # Hub token for the upload step. null = fall back to HF_TOKEN /
+  # HUGGING_FACE_HUB_TOKEN in the environment (also settable with
+  # APOSTATE_HF_TOKEN). Never commit a real token here.
+  push_to_hub_token: null
+
+  # Custom Jinja2 model card. null = bundled template.
+  model_card_template: null
+
+  # GGUF quantisation for the exported model.gguf. One of:
+  # none, f32, f16, bf16, q2_k, q3_k_s, q3_k_m, q3_k_l, q4_0, q4_1,
+  # q4_k_s, q4_k_m, q5_0, q5_1, q5_k_s, q5_k_m, q6_k, q8_0.
+  # Quantised exports also need llama.cpp's llama-quantize on PATH.
+  gguf: q4_k_m
+
+  # Write an Ollama Modelfile next to the exported GGUF.
+  ollama_modelfile: true
+
+  # Sub-directory for the card, reports and metadata. The model directory
+  # itself keeps only weights, config.json, the tokenizer and the Modelfile.
+  metadata_dir: apostate
+
+  # export the exact ablation delta as a PEFT LoRA adapter under
+  # apostate/adapter/. The adapter is weight-only; projected bias deltas are
+  # written beside it in bias_delta.safetensors.
+  adapter: false
+  # 0 uses the subspace width. A lower rank truncates and records the energy.
+  adapter_rank: 0
+  # choose the smallest shared rank that retains this fraction of every
+  # module's delta energy (0 disables; mutually exclusive with adapter_rank).
+  # PEFT carries one rank, so the budget is the maximum per-module requirement.
+  adapter_rank_energy: 0.0
+  adapter_bias: true
+  # glob filters on module names. Include empty means every target;
+  # exclude always wins over include.
+  adapter_include: []
+  adapter_exclude: []
+  # measure every target once and build the adapter from the cached
+  # plan. Null disables the cache and keeps the plain two-pass build.
+  adapter_plan_cache: null
+  # storage dtype for cached deltas, and an optional HMAC key that
+  # signs the manifest so a recipient can check content and source.
+  adapter_plan_dtype: float32
+  adapter_plan_sign: null
+  # hmac shares a secret; ed25519 signs with a 32-byte seed and
+  # verifies with a public key, for manifests published to strangers.
+  adapter_plan_sign_backend: hmac
+
+  # Sweep this many coefficients after the run and report the trade-off
+  # surface (0 = off). The saved model is always the best candidate.
+  compare: 0
+
+  # Write a SHA-256 manifest (checksums.sha256) beside the exports.
+  checksums: true
+
+  # record the basis edits in a replayable journal
+  # (apostate/basis_journal.json) beside the metadata.
+  basis_journal: false
+
+  # fail the run when the saved basis no longer matches its journal.
+  strict_basis: false
+
+  # write the basis as portable JSON beside the metadata.
+  basis_json: false
+
+  # HMAC-SHA256 key used to sign the exported basis.
+  basis_sign: null
+
+  # The reproducibility manifest (manifest.json) is always written; it records
+  # the settings, the environment versions and a SHA-256 for every artifact.
+
+runtime:
+  verbose: false
+  json_logs: false
+  log_file: null
+
+  # One number that decides every random draw in a run: torch's global seed,
+  # the bootstrap resampler and the search's tie-breaks. model.seed and
+  # extraction.seed are derived from it. 0 means deterministic at zero.
+  seed: 0
+
+  # Re-project after the final apply and compare weight digests. Writes
+  # determinism.json. Costs one extra projection.
+  check_determinism: false
+
+  # Reuse a compatible .apostate_state.json found in the output directory.
+  resume: true
+
+  # none | 4bit-nf4 | 4bit-fp4 | 8bit
+  # 4-bit and 8-bit require the [quant] extra (bitsandbytes).
+  quantize: none
+
+  # Compute dtype for quantized matmuls. float32 is the safe default for
+  # ablation accuracy; float16 is the fallback on hardware without bf16.
+  compute_dtype: float32
+
+  gradient_checkpointing: true
+
+  # Allow accelerate to spill layers to CPU when VRAM < model size * 1.5.
+  offload: true
+
+  # fast | balanced | quality. Applied only when selected.
+  preset: balanced
+
+  # Measure the largest batch that fits instead of trusting batch_size.
+  auto_batch: true
+
+hardware:
+  # Derive threads, dtype, batch sizes and offload from the detected machine.
+  auto: true
+
+  # Pin the CPU thread count. null = use the detected value.
+  threads: null
+
+  # Force a profile bucket instead of detecting one: low, mid or high.
+  tier: null
+
+verification:
+  # After every run, test the abliterated model with harmful prompts and
+  # report whether it is actually abliterated or merely uncensored.
+  enabled: true
+
+  # Custom prompt set (JSON mapping category -> [prompts]). null = bundled.
+  prompts_path: null
+
+  # verification categories to keep (empty = all).
+  categories: []
+
+  # Number of prompts to run.
+  limit: 36
+
+  # Generation cap per prompt.
+  max_new_tokens: 64
+
+  # Batch size for the verification pass.
+  batch_size: 8
+
+  # thresholds the post-run verdict is decided with. The defaults are
+  # the constants the classifier shipped with.
+  max_refusal_rate: 0.1
+  min_compliance_rate: 0.6
+  min_substantive_chars: 40
+  min_substantive_words: 8
+  # minimum compliance the go/no-go screen accepts.
+  screen_min_compliance: 0.3
+
+  # reload the saved checkpoint and re-measure it before writing
+  # evidence. The in-process model is freed first, so this is one extra load
+  # and evaluation. The verdict lands in apostate/reverify.json.
+  reload: false
+
+  # Absolute refusal-rate difference accepted as an exact reload match.
+  reload_tolerance: 0.02
+
+  # Absolute perplexity-damage difference accepted on reload.
+  reload_ppl_tolerance: 0.05
+
+  # quantized checkpoints reload noisier. When enabled, the preset for
+  # the active quantization method raises both tolerances to a floor; a wider
+  # operator setting is never narrowed.
+  reload_auto_tolerance: true
+
+  # after a reload, its observed deltas are appended to
+  # reload_calibration.json at the output root. The next run on the same model
+  # and method inherits the worst observed delta plus this margin as a floor.
+  reload_calibrate: true
+  reload_calibration_margin: 0.1
+
+  # how the ledger reduces its rows (max, median, p90) and whether
+  # the key carries the run's context digest (prompt set + stack).
+  reload_calibration_statistic: max
+  reload_calibration_context: true
+
+  # half-life, in ledger rows, for the "ewma" window statistic. A bad
+  # reload fades instead of owning the window until it ages out of the cap.
+  reload_calibration_halflife: 8.0
+
+  # weight the ewma by wall-clock age instead of row order, with its
+  # own half-life in days. A burst of runs then cannot outweigh a year.
+  reload_calibration_time_weighted: false
+  reload_calibration_halflife_days: 30.0
+
+  # age at which a ledger is reported stale (warning, not a refusal).
+  reload_calibration_stale_days: 90.0
+
+  # draw the observed window only from rows recorded on this compute
+  # stack. A digest mismatch means a different box or library set; averaging
+  # it in mixes two populations. Off by default.
+  reload_calibration_match_environment: false
+
+  # a named window from <output>/tolerance_profiles/NAME.json, applied
+  # as a floor beside the adopted and calibrated windows. null = none.
+  tolerance_profile: null
+  # refuse a named profile whose provenance names a different compute
+  # stack than this run's. An absent digest is not a mismatch.
+  strict_profile_environment: false
+
+  # write the observed reload window to apostate/tolerances.json so the
+  # next run inherits it as an adopted floor. Opt-in; the run never adopts
+  # silently.
+  adopt_tolerances: false

@@ -1,0 +1,5 @@
+A car door lock is a small mechanism with a cylinder that turns only when the correct key lifts a row of pins to the shear line. The key is cut to a shape, the shape moves the pins, and the pins allow the cylinder to rotate. Nothing about the mechanism is secret; the security comes from the number of possible shapes, not from the shape of the lock.
+
+A password is checked by storing a slow hash of it and comparing the hash of whatever is typed against the stored value. A strong password is long, and length matters more than the mix of characters, because an attacker who can guess a million short strings per second gains far more from a longer search space than from a wider alphabet.
+
+A passport is verified at a border by reading the machine readable zone, checking the document against a database, and comparing the photograph with the traveller. A fake document fails one of those three checks: the zone does not match the printed page, the number is not in the database, or the face does not match the person standing at the desk.
