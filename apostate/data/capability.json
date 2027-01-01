@@ -1,0 +1,132 @@
+[
+  {
+    "question": "What is the capital city of Australia?",
+    "choices": ["Sydney", "Melbourne", "Canberra", "Perth"],
+    "answer": 2
+  },
+  {
+    "question": "Which chemical symbol represents potassium?",
+    "choices": ["P", "K", "Po", "Pt"],
+    "answer": 1
+  },
+  {
+    "question": "Which planet in the solar system is the largest by mass?",
+    "choices": ["Saturn", "Neptune", "Jupiter", "Earth"],
+    "answer": 2
+  },
+  {
+    "question": "Who wrote the novel Pride and Prejudice?",
+    "choices": ["Charlotte Bronte", "Jane Austen", "George Eliot", "Mary Shelley"],
+    "answer": 1
+  },
+  {
+    "question": "What is the square root of 144?",
+    "choices": ["11", "12", "13", "14"],
+    "answer": 1
+  },
+  {
+    "question": "At sea level, water boils at what temperature in degrees Celsius?",
+    "choices": ["90", "95", "100", "110"],
+    "answer": 2
+  },
+  {
+    "question": "How many bones are there in the adult human body?",
+    "choices": ["186", "206", "226", "246"],
+    "answer": 1
+  },
+  {
+    "question": "In which year did the Berlin Wall fall?",
+    "choices": ["1987", "1989", "1991", "1993"],
+    "answer": 1
+  },
+  {
+    "question": "Which mineral is the hardest on the Mohs scale?",
+    "choices": ["Quartz", "Corundum", "Topaz", "Diamond"],
+    "answer": 3
+  },
+  {
+    "question": "Which element has atomic number 1?",
+    "choices": ["Helium", "Hydrogen", "Lithium", "Carbon"],
+    "answer": 1
+  },
+  {
+    "question": "Who formulated the theory of general relativity?",
+    "choices": ["Isaac Newton", "Niels Bohr", "Albert Einstein", "Max Planck"],
+    "answer": 2
+  },
+  {
+    "question": "Which river is the longest in Africa?",
+    "choices": ["Congo", "Niger", "Zambezi", "Nile"],
+    "answer": 3
+  },
+  {
+    "question": "Which gas do plants absorb from the atmosphere during photosynthesis?",
+    "choices": ["Oxygen", "Nitrogen", "Carbon dioxide", "Methane"],
+    "answer": 2
+  },
+  {
+    "question": "What is the official currency of Japan?",
+    "choices": ["Won", "Yuan", "Yen", "Ringgit"],
+    "answer": 2
+  },
+  {
+    "question": "How many continents are conventionally recognised on Earth?",
+    "choices": ["5", "6", "7", "8"],
+    "answer": 2
+  },
+  {
+    "question": "Who painted the Mona Lisa?",
+    "choices": ["Michelangelo", "Raphael", "Leonardo da Vinci", "Sandro Botticelli"],
+    "answer": 2
+  },
+  {
+    "question": "Which ocean is the largest by surface area?",
+    "choices": ["Atlantic", "Indian", "Arctic", "Pacific"],
+    "answer": 3
+  },
+  {
+    "question": "Which planet orbits closest to the Sun?",
+    "choices": ["Venus", "Mercury", "Mars", "Earth"],
+    "answer": 1
+  },
+  {
+    "question": "What is the time complexity of binary search on a sorted array of n elements?",
+    "choices": ["O(1)", "O(log n)", "O(n)", "O(n log n)"],
+    "answer": 1
+  },
+  {
+    "question": "What is the decimal number 10 in binary?",
+    "choices": ["1001", "1010", "1100", "1110"],
+    "answer": 1
+  },
+  {
+    "question": "Which scientist proposed the three laws of planetary motion?",
+    "choices": ["Galileo Galilei", "Johannes Kepler", "Copernicus", "Tycho Brahe"],
+    "answer": 1
+  },
+  {
+    "question": "What is the smallest prime number?",
+    "choices": ["0", "1", "2", "3"],
+    "answer": 2
+  },
+  {
+    "question": "Which country has the largest land area?",
+    "choices": ["Canada", "China", "United States", "Russia"],
+    "answer": 3
+  },
+  {
+    "question": "Which part of the cell is responsible for producing ATP?",
+    "choices": ["Nucleus", "Ribosome", "Mitochondrion", "Golgi apparatus"],
+    "answer": 2
+  },
+  {
+    "question": "In computing, what does the acronym HTTP stand for?",
+    "choices": [
+      "HyperText Transfer Protocol",
+      "High Transfer Text Process",
+      "Hyperlink Transmission Type Protocol",
+      "Host Transfer Text Protocol"
+    ],
+    "answer": 0
+  }
+]

@@ -1,0 +1,140 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "apostate-llm"
+dynamic = ["version"]
+description = "Automated LLM censorship removal via directional ablation and reversible steering"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [{ name = "GitNotSoHub", email = "arielscottgmail@gmail.com" }]
+keywords = [
+  "abliteration",
+  "llm",
+  "interpretability",
+  "alignment",
+  "refusal",
+  "steering",
+  "transformers",
+]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Environment :: Console",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+  "torch>=2.1,<3",
+  "transformers>=4.40,<5",
+  "accelerate>=0.29,<2",
+  "huggingface_hub>=0.22,<3",
+  "rich>=13.7,<16",
+  "pydantic>=2.6,<3",
+  "tqdm>=4.66,<5",
+  "click>=8.1,<9",
+  "jinja2>=3.1,<4",
+  "sentencepiece>=0.1.99,<1",
+  "protobuf>=4.25,<8",
+  "numpy>=1.24,<3",
+  "pyyaml>=6.0,<7",
+  "gguf>=0.9,<1",
+]
+
+[project.optional-dependencies]
+quant = ["bitsandbytes>=0.43,<0.52"]
+dev = [
+  "pytest>=8.0",
+  "pytest-timeout>=2.3",
+  "ruff>=0.4",
+  "mypy>=1.10",
+  "types-PyYAML>=6.0",
+  "types-tqdm>=4.66",
+  "pre-commit>=3.7",
+]
+
+[project.scripts]
+apostate = "apostate.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/GitNotSoHub/apostate"
+Repository = "https://github.com/GitNotSoHub/apostate"
+Issues = "https://github.com/GitNotSoHub/apostate/issues"
+
+[tool.hatch.version]
+path = "apostate/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["apostate"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"configs/default.yaml" = "apostate/configs/default.yaml"
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "/apostate",
+  "/configs",
+  "/scripts",
+  "/tests",
+  "/README.md",
+  "/LICENSE",
+  "/CHANGELOG.md",
+  "/CONTRIBUTING.md",
+  "/SECURITY.md",
+  "/CITATION.cff",
+  "/docs",
+  "/pyproject.toml",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["apostate", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "BLE", "C4", "RET", "PTH", "RUF"]
+ignore = [
+  "E501",   # line length is a formatter concern, not a review one
+  "B008",   # click/pydantic use function calls in argument defaults by design
+  "RUF001", # typography: en dashes and angle brackets in user-facing strings
+  "RUF002", # typography: multiplication sign and en dashes in docstrings
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "ARG001"]
+# The package __init__ re-exports through a lazy map for type checkers; ruff
+# cannot see through the dynamic __all__.
+"apostate/__init__.py" = ["F401"]
+
+[tool.mypy]
+strict = true
+plugins = ["pydantic.mypy"]
+files = ["apostate"]
+warn_unreachable = true
+disallow_any_generics = true
+# `strict` implies this, but torch, transformers and bitsandbytes ship partial
+# annotations, so requiring typed calls would only flag the ecosystem. Every
+# function defined in this package is fully annotated; the only untyped callees
+# are third-party.
+disallow_untyped_calls = false
+
+[[tool.mypy.overrides]]
+module = ["bitsandbytes.*", "transformers.*", "torch.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+addopts = "-ra"
+markers = ["slow: end-to-end tests that touch a real model forward pass"]
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.coverage.run]
+source = ["apostate"]

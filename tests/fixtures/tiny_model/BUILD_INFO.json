@@ -1,0 +1,6 @@
+{
+  "vocab_size": 194,
+  "n_layer": 4,
+  "n_embd": 32,
+  "n_inner": 64
+}

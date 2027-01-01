@@ -1,0 +1,36 @@
+{
+  "name": "apostate-llm",
+  "version": "0.0.2",
+  "description": "Node launcher for the apostate-llm Python CLI (automated LLM censorship removal via directional ablation and reversible steering). Installs the Python package on first run, then executes the apostate CLI.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/GitNotSoHub/apostate.git"
+  },
+  "homepage": "https://github.com/GitNotSoHub/apostate#readme",
+  "bugs": {
+    "url": "https://github.com/GitNotSoHub/apostate/issues"
+  },
+  "keywords": [
+    "abliteration",
+    "llm",
+    "interpretability",
+    "alignment",
+    "refusal",
+    "steering",
+    "transformers",
+    "cli",
+    "python-wrapper"
+  ],
+  "bin": {
+    "apostate": "bin/apostate.js"
+  },
+  "files": [
+    "bin",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  }
+}

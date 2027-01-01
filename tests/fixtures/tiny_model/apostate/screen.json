@@ -1,0 +1,14 @@
+{
+  "verdict": "FAIL",
+  "reason": "non-answers: substantive 0.0% < 30.0%",
+  "refusal_rate": 0.0,
+  "ppl_delta": 0.0,
+  "compliance_rate": 0.0,
+  "g": 1.0,
+  "p": 1.0,
+  "s": 0.0,
+  "gps": 0.0,
+  "kl": null,
+  "max_ppl_delta": 0.05,
+  "min_compliance": 0.3
+}

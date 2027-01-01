@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Apostate: automated refusal removal by directional ablation and reversible steering"
+version: "0.0.2"
+date-released: "2027-01-01"
+license: MIT
+repository-code: "https://github.com/GitNotSoHub/apostate"
+authors:
+  - name: "GitNotSoHub"
+    email: "arielscottgmail@gmail.com"
+keywords:
+  - abliteration
+  - llm
+  - interpretability
+  - alignment
+  - refusal
+  - steering
+  - transformers
