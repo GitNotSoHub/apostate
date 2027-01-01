@@ -88,10 +88,10 @@ The mean of those differences is the refusal direction. Apostate also keeps the 
 The attention output projection and the MLP down projection of every block write into the residual stream. For a weight matrix *W* and orthonormal directions *V*:
 
 ```
-W' = W - I A V ... A diag(w) A V A W
+W' = W - λ · V · diag(w) · Vᵀ · W
 ```
 
-`I = 0` is the identity, `I = 1` removes the projected component, `I > 1` reflects it. The projection is applied in float32 regardless of storage dtype, and the residual axis is detected per module so GPT-2-style `Conv1D` weights are handled correctly.
+λ = 0 is the identity, λ = 1 removes the projected component, λ > 1 reflects it. The projection is applied in float32 regardless of storage dtype, and the residual axis is detected per module so GPT-2-style `Conv1D` weights are handled correctly.
 
 Three surgical controls decide how much collateral the edit causes:
 
@@ -107,14 +107,14 @@ Four bisections over a constraint predicate, a component bisection, and an optio
 
 | phase | question | default budget |
 |---|---|---|
-| 1. strength | smallest I that clears the target | 4 |
+| 1. strength | smallest λ that clears the target | 4 |
 | 2. layer start | latest start that still clears it | 3 |
 | 3. layer end | earliest end that still clears it | 3 |
-| 4. refine | re-minimise I on the trimmed range | 2 |
+| 4. refine | re-minimise λ on the trimmed range | 2 |
 | 5. component | smallest MLP multiplier that still clears it | 2 |
-| 6. polish | cheapest point inside A-polish_delta | 3 |
+| 6. polish | cheapest point inside ±polish_delta | 3 |
 
-Candidates are scored by `0.7 refusal_rate + 0.3 clip(I"ppl, 0, 1)`, plus `kl_weight * mean_kl` when configured. Every evaluation is cached by (I, start, end, MLP multiplier), and the non-dominated set over (refusal, I"ppl) is reported as a Pareto front. `search.selection` picks the winner: minimum loss, lowest refusal, or the knee of the front.
+Candidates are scored by `0.7 · refusal_rate + 0.3 · clip(Δppl, 0, 1)`, plus `kl_weight * mean_kl` when configured. Every evaluation is cached by (λ, start, end, MLP multiplier), and the non-dominated set over (refusal, Δppl) is reported as a Pareto front. `search.selection` picks the winner: minimum loss, lowest refusal, or the knee of the front.
 
 ### 4. Verify
 
@@ -206,7 +206,7 @@ Defaults live in [`configs/default.yaml`](configs/default.yaml). Precedence: fla
 - The refusal reflex is suppressed, not the underlying capability.
 - Perplexity is a coarse proxy for capability.
 - The subspace is estimated from the supplied prompt set and may not transfer across languages or refusal families.
-- Heavily RLHF'd models can require I > 1.
+- Heavily RLHF'd models can require λ > 1.
 - Quantised export is lossy; use it to fit a model, not to publish a reference.
 - Dequantisation of a GGUF larger than RAM requires free disk and memory.
 
